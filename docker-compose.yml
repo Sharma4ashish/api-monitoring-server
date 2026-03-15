@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgess:15-alpine
+    container_name: api-monitoring-postgres
+    enviroment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: api-monotoring
+      POSTGRESS_INITDB_ARGS: "--encoding=UTF-8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - api-monitoring-network
+    restart: unless-stopped
+# mongoDB
+  mongo:
+    image: mongo:6.0
+    container_name: api-monitoring-mongo
+    posts:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - api-monitoring-network
+    restart: unless-stopped
+
+# RabbitMQ
+  rabbitMq:
+    image: rabbitmq: 3-managment-alpine
+    container_name: api-monitoring-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - api-monitoring-network
+    restart: unless-stopped 
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  volumes:
+    postgres_data: 
+      driver: local
+    mongo_data:
+      driver: local
+    rabbitmq_data:
+      driver: local
+    pgdata:
+      driver: local
+
+  networks:
+    api-monitoring-network:
+      driver: bridge  
